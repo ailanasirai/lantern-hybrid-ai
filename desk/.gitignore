@@ -1,0 +1,8 @@
+node_modules
+dist
+*.local
+.env
+.env.local
+*.tsbuildinfo
+.DS_Store
+_old_jsx_backup

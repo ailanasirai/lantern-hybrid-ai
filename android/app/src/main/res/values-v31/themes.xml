@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.LANTERN" parent="Theme.LANTERN.Base">
+        <!-- The icon artwork already carries this colour, so the circular mask
+             around the splash icon blends into the window and only the lantern
+             is visible. -->
+        <item name="android:windowSplashScreenBackground">@color/lantern_splash_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+    </style>
+</resources>

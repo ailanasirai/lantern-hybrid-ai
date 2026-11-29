@@ -14,6 +14,9 @@ import androidx.compose.ui.graphics.Color
  */
 object LanternPalette {
     val Midnight = Color(0xFF060A18)
+
+    /** Matches the app icon artwork so the icon blends into the splash screen. */
+    val SplashBackground = Color(0xFF0D1424)
     val Surface = Color(0xFF0C1326)
     val SurfaceElevated = Color(0xFF111A30)
     val SurfaceVariant = Color(0xFF18223B)
@@ -36,6 +39,7 @@ object LanternPalette {
 @Immutable
 data class LanternColors(
     val background: Color = LanternPalette.Midnight,
+    val splashBackground: Color = LanternPalette.SplashBackground,
     val surface: Color = LanternPalette.Surface,
     val surfaceElevated: Color = LanternPalette.SurfaceElevated,
     val surfaceVariant: Color = LanternPalette.SurfaceVariant,

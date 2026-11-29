@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.LANTERN" parent="android:Theme.Material.NoActionBar">
+    <style name="Theme.LANTERN.Base" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">#060A18</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
@@ -8,4 +8,6 @@
         <item name="android:windowLightNavigationBar">false</item>
         <item name="android:colorAccent">#FBBF24</item>
     </style>
+
+    <style name="Theme.LANTERN" parent="Theme.LANTERN.Base" />
 </resources>

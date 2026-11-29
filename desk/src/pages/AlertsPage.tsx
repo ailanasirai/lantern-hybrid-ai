@@ -5,7 +5,7 @@ import { sendAlert, useAlerts, useRegionOptions, useTick } from '../lib/data'
 import { useAuth } from '../context/AuthContext'
 import { toast } from '../lib/toast'
 import { ALERT_LEVELS, type AlertLevel } from '../lib/types'
-import { clock, timeAgo } from '../lib/format'
+import { clock, timeAgo, tint } from '../lib/format'
 import { LevelBadge, levelColor } from '../components/Badges'
 import { PRESETS } from '../components/QuickAlertCard'
 import { LanternLogo } from '../components/LanternLogo'
@@ -56,7 +56,7 @@ export default function AlertsPage() {
     <div className="space-y-6">
       <div className="grid gap-6 xl:grid-cols-[1fr_320px]">
         {/* ---------- composer ---------- */}
-        <section className="glass relative overflow-hidden p-6 transition-colors md:p-8" style={{ borderColor: `${c}66` }}>
+        <section className="glass relative overflow-hidden p-6 transition-colors md:p-8" style={{ borderColor: tint(c, 40) }}>
           <h2 className="text-2xl font-extrabold">Send an alert</h2>
           <p className="mt-1 text-sm text-muted">People in this area will see it on their phones.</p>
 
@@ -70,7 +70,7 @@ export default function AlertsPage() {
               return (
                 <button key={l} onClick={() => setLevel(l)} data-sel={on ? 'true' : undefined}
                   className="hover-card relative overflow-hidden rounded-xl p-4 text-left"
-                  style={{ '--bc': `${lc}55`, '--bc-hover': lc } as React.CSSProperties}>
+                  style={{ '--bc': tint(lc, 33), '--bc-hover': lc } as React.CSSProperties}>
                   <p className="font-mono text-sm font-bold tracking-wider" style={{ color: lc }}>{l}</p>
                   <p className={`mt-0.5 text-xs ${on ? 'text-fg' : 'text-muted'}`}>{desc}</p>
                 </button>
@@ -116,7 +116,7 @@ export default function AlertsPage() {
                 <Send size={17} /> Check and send
               </button>
             ) : (
-              <div className="fade-in flex flex-wrap items-center gap-3 rounded-2xl border p-4" style={{ borderColor: `${c}66`, background: `${c}12` }}>
+              <div className="fade-in flex flex-wrap items-center gap-3 rounded-2xl border p-4" style={{ borderColor: tint(c, 40), background: tint(c, 7) }}>
                 <p className="flex-1 text-sm">Send this <b style={{ color: c }}>{level}</b> alert to <b>{region}</b>?</p>
                 <button className="btn" onClick={() => setConfirming(false)}>Edit</button>
                 <button className="btn btn-primary" disabled={busy} onClick={submit}>{busy ? 'Sending...' : 'Yes, send it'}</button>
@@ -137,7 +137,7 @@ export default function AlertsPage() {
               </div>
               <p className="mt-10 text-center font-display text-6xl font-light text-white/90">{clock(new Date())}</p>
               <p className="text-center text-xs text-white/60">Lantern works without internet</p>
-              <div className="mx-3 mt-8 rounded-[18px] border bg-white/[0.07] p-3" style={{ borderColor: `${c}66` }}>
+              <div className="mx-3 mt-8 rounded-[18px] border bg-white/[0.07] p-3" style={{ borderColor: tint(c, 40) }}>
                 <div className="flex items-center gap-2 text-[10px] uppercase tracking-wider text-white/60">
                   <span className="grid h-5 w-5 place-items-center rounded-md bg-bg"><LanternLogo size={14} /></span> Lantern · now
                 </div>
@@ -159,7 +159,7 @@ export default function AlertsPage() {
             {latestByRegion.map((a) => (
               <button key={a.region} onClick={() => setRegion(a.region)} title="Send to this area"
                 className="hover-card rounded-xl p-3 text-left"
-                style={{ '--bc': `${levelColor[a.level]}55`, '--bc-hover': levelColor[a.level] } as React.CSSProperties}>
+                style={{ '--bc': tint(levelColor[a.level], 33), '--bc-hover': levelColor[a.level] } as React.CSSProperties}>
                 <p className="truncate text-sm font-semibold">{a.region}</p>
                 <p className="mt-1 flex items-center justify-between font-mono text-[10px] font-bold" style={{ color: levelColor[a.level] }}>
                   {a.level}<span className="font-sans font-normal text-faint">{timeAgo(a.createdAt)}</span>
@@ -180,8 +180,8 @@ export default function AlertsPage() {
             </div>
           </div>
           {error && <p className="mt-3 text-sm text-rose">Firestore: {error}</p>}
-          {loading ? <div className="mt-4 h-24 animate-pulse rounded-2xl bg-white/5" /> : (
-            <ol className="relative mt-5 space-y-4 border-l border-white/10 pl-5">
+          {loading ? <div className="mt-4 h-24 animate-pulse rounded-2xl bg-ink/5" /> : (
+            <ol className="relative mt-5 space-y-4 border-l border-ink/10 pl-5">
               {history.map((a) => (
                 <li key={a.id} className="hover-row relative -mx-2 rounded-lg px-2 py-1">
                   <span className="absolute -left-[18px] top-2.5 h-2.5 w-2.5 rounded-full" style={{ background: levelColor[a.level] }} />

@@ -4,6 +4,7 @@ import { ArrowRight, LayoutList, RadioTower, Smartphone } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { isFirebaseEnabled } from '../lib/firebase'
 import { LanternLogo } from '../components/LanternLogo'
+import { ThemeToggle } from '../components/ThemeToggle'
 
 function GoogleIcon() {
   return (
@@ -17,9 +18,9 @@ function GoogleIcon() {
 }
 
 const STEPS = [
-  { icon: Smartphone, t: 'Someone asks for help', d: 'The phone saves the report, no internet needed', c: '#ff4d6d' },
-  { icon: RadioTower, t: 'It reaches us', d: 'Sent as soon as the phone gets signal', c: '#ffb547' },
-  { icon: LayoutList, t: 'You act on it', d: 'Most urgent first. Assign it, then mark it done', c: '#3ee0a1' },
+  { icon: Smartphone, t: 'Someone asks for help', d: 'The phone saves the report, no internet needed', c: 'var(--color-rose)' },
+  { icon: RadioTower, t: 'It reaches us', d: 'Sent as soon as the phone gets signal', c: 'var(--color-amber)' },
+  { icon: LayoutList, t: 'You act on it', d: 'Most urgent first. Assign it, then mark it done', c: 'var(--color-mint)' },
 ]
 
 const QUICK_REGIONS = ['Karachi • Malir', 'Swat Valley', 'Dir • Hill Road']
@@ -34,6 +35,7 @@ export default function SignIn() {
 
   return (
     <div className="topo relative grid min-h-screen overflow-hidden lg:grid-cols-[1.1fr_1fr]">
+      <ThemeToggle className="absolute right-4 top-4 z-20" />
 
       {/* story */}
       <section className="relative z-10 hidden flex-col justify-center gap-12 p-14 lg:flex">
@@ -52,7 +54,7 @@ export default function SignIn() {
 
         {/* how it works: 3 simple steps */}
         <ol className="relative grid max-w-xl grid-cols-3 gap-4">
-          <span className="absolute left-[12%] right-[12%] top-6 border-t border-dashed border-white/20" aria-hidden />
+          <span className="absolute left-[12%] right-[12%] top-6 border-t border-dashed border-ink/20" aria-hidden />
           {STEPS.map(({ icon: Icon, t, d, c }, i) => (
             <li key={t} className="relative flex flex-col items-center text-center">
               <span className="grid h-12 w-12 place-items-center rounded-full border-2 bg-bg" style={{ borderColor: c, color: c }}>
@@ -75,18 +77,23 @@ export default function SignIn() {
           </div>
           <h2 className="text-3xl font-extrabold">Welcome back</h2>
 
-          {error && <div className="mt-5 rounded-2xl border border-rose/40 bg-rose/10 p-3 text-sm text-rose">{error}</div>}
+          {error && (
+            <div role="alert" className="mt-5 rounded-2xl border border-rose/40 bg-rose/10 p-3 text-sm leading-relaxed text-rose">
+              <p className="font-semibold">Could not sign you in</p>
+              <p className="mt-1 text-rose/90">{error}</p>
+            </div>
+          )}
 
           <button onClick={signInWithGoogle} disabled={!isFirebaseEnabled || loading}
-            className="mt-6 flex w-full items-center justify-center gap-3 rounded-xl border border-white bg-white px-5 py-3.5 font-semibold text-gray-900 transition hover:-translate-y-px hover:bg-gray-100 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:translate-y-0">
+            className="mt-6 flex w-full items-center justify-center gap-3 rounded-xl border border-ink/15 bg-white px-5 py-3.5 font-semibold text-gray-900 transition hover:-translate-y-px hover:bg-gray-100 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:translate-y-0">
             {loading ? <span className="h-5 w-5 animate-spin rounded-full border-2 border-gray-400 border-t-transparent" /> : <GoogleIcon />}
-            Continue with Google
+            {loading ? 'Signing you in...' : 'Continue with Google'}
           </button>
 
           {!isFirebaseEnabled && (
             <form className="mt-7 space-y-3" onSubmit={(e) => { e.preventDefault(); signInDemo(name.trim(), region.trim()) }}>
               <div className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-widest text-faint">
-                <span className="h-px flex-1 bg-white/10" /> or <span className="h-px flex-1 bg-white/10" />
+                <span className="h-px flex-1 bg-ink/10" /> or <span className="h-px flex-1 bg-ink/10" />
               </div>
               <input className="input" placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} autoFocus />
               <input className="input" placeholder="Your area" value={region} onChange={(e) => setRegion(e.target.value)} />
@@ -98,6 +105,7 @@ export default function SignIn() {
               <button type="submit" className="btn btn-primary w-full !py-3.5 text-base">Enter the desk <ArrowRight size={17} /></button>
             </form>
           )}
+
         </div>
       </section>
     </div>

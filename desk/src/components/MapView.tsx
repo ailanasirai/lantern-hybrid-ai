@@ -4,6 +4,7 @@ import { MapContainer, Marker, TileLayer, Tooltip, ZoomControl, useMap } from 'r
 import { Crosshair } from 'lucide-react'
 import type { Report } from '../lib/types'
 import { urgencyColor } from '../lib/format'
+import { useTheme } from '../lib/theme'
 
 function pinIcon(r: Report, selected: boolean, fresh: boolean) {
   const done = r.status === 'resolved'
@@ -48,20 +49,24 @@ export function MapView({ reports, selectedId, onSelect, fresh, className = '', 
   const selected = pts.find((r) => r.id === selectedId)
   const [fitKey, setFitKey] = useState(0)
   const hasPts = pts.length > 0
+  const [theme] = useTheme()
+  const tone = theme === 'light' ? 'Light' : 'Dark'
   useEffect(() => { if (hasPts) setFitKey((k) => k + 1) }, [hasPts])
 
   return (
-    <div className={`relative isolate overflow-hidden rounded-[22px] border border-white/10 ${className}`}>
+    <div className={`relative isolate overflow-hidden rounded-[22px] border border-ink/10 ${className}`}>
       <MapContainer center={[30, 69.5]} zoom={5} maxZoom={16} zoomControl={false} className="h-full w-full">
-        {/* Esri dark grey map: English labels, no API key needed */}
+        {/* Esri grey map (dark or light to match the theme): English labels, no API key needed */}
         <TileLayer
+          key={`base-${tone}`}
           attribution='Map &copy; <a href="https://www.esri.com/">Esri</a>, HERE, Garmin, &copy; OpenStreetMap contributors'
-          url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+          url={`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${tone}_Gray_Base/MapServer/tile/{z}/{y}/{x}`}
           maxZoom={16}
         />
         {/* place names on top of the base map */}
         <TileLayer
-          url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}"
+          key={`ref-${tone}`}
+          url={`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${tone}_Gray_Reference/MapServer/tile/{z}/{y}/{x}`}
           maxZoom={16}
           zIndex={2}
         />
@@ -83,7 +88,7 @@ export function MapView({ reports, selectedId, onSelect, fresh, className = '', 
       </button>
 
       {showLegend && (
-        <div className="pointer-events-none absolute bottom-3 left-3 z-[500] flex items-center gap-2 rounded-lg border border-white/10 bg-panel px-3 py-2 text-[11px] text-muted">Urgency
+        <div className="pointer-events-none absolute bottom-3 left-3 z-[500] flex items-center gap-2 rounded-lg border border-ink/10 bg-panel px-3 py-2 text-[11px] text-muted">Urgency
           {[5, 4, 3, 2, 1].map((u) => (
             <span key={u} className="flex items-center gap-1">
               <span className="h-2.5 w-2.5 rounded-full" style={{ background: urgencyColor[u] }} />{u}

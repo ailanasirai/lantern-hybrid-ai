@@ -58,14 +58,14 @@ export default function MapPage() {
     <MapView reports={list} selectedId={selectedId} onSelect={setSelectedId} fresh={fresh}
       className="h-[calc(100vh-210px)] min-h-[520px]" showLegend={false} zoomPosition="bottomleft">
       {/* floating queue */}
-      <div className="absolute left-3 top-3 z-[600] flex max-h-[calc(100%-1.5rem)] w-[min(340px,calc(100%-1.5rem))] flex-col rounded-2xl border border-white/10 bg-panel">
-        <button onClick={() => setPanelOpen((v) => !v)} className="flex items-center justify-between rounded-t-2xl px-4 py-3 transition-colors hover:bg-white/[0.04]">
+      <div className="absolute left-3 top-3 z-[600] flex max-h-[calc(100%-1.5rem)] w-[min(340px,calc(100%-1.5rem))] flex-col rounded-2xl border border-ink/10 bg-panel">
+        <button onClick={() => setPanelOpen((v) => !v)} className="flex items-center justify-between rounded-t-2xl px-4 py-3 transition-colors hover:bg-ink/[0.04]">
           <span className="font-display font-bold">Reports <span className="ml-1 font-mono text-xs text-faint">{located.length} on the map</span></span>
           <ChevronDown size={16} className={`text-muted transition ${panelOpen ? '' : '-rotate-90'}`} />
         </button>
         {panelOpen && (
           <>
-            <div className="border-t border-white/5 px-3 py-2.5"><ReportFilters value={filters} onChange={setFilters} reports={reports} q={q} compact /></div>
+            <div className="border-t border-ink/5 px-3 py-2.5"><ReportFilters value={filters} onChange={setFilters} reports={reports} q={q} compact /></div>
             <div className="flex-1 space-y-1 overflow-y-auto px-2 pb-2">
               {list.map((r) => (
                 <button id={`m-${r.id}`} key={r.id} onClick={() => setSelectedId(r.id)} disabled={r.lat == null}

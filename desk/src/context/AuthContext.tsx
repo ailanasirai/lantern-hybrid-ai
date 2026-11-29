@@ -16,6 +16,30 @@ interface AuthCtx {
 const Ctx = createContext<AuthCtx | null>(null)
 const DEMO_KEY = 'lantern-desk-demo-user'
 
+// Plain-English messages for the errors people are most likely to hit.
+const FRIENDLY: Record<string, string> = {
+  'auth/popup-closed-by-user': 'The sign-in window was closed before you finished. Please try again.',
+  'auth/cancelled-popup-request': 'The sign-in window was closed before you finished. Please try again.',
+  'auth/popup-blocked': 'Your browser blocked the sign-in window. Allow pop-ups for this site, then try again.',
+  'auth/network-request-failed': 'No internet connection. Check your connection and try again.',
+  'auth/unauthorized-domain': 'This web address is not allowed to sign in yet. Ask the team to add it in Firebase under Authentication > Settings > Authorized domains.',
+  'auth/operation-not-allowed': 'Google sign-in is turned off for this project. Ask the team to turn it on.',
+  'auth/internal-error': 'Google sign-in could not finish. This is a setup problem, not something you did. Try again in a few minutes, or tell the team.',
+  'auth/too-many-requests': 'Too many tries. Please wait a few minutes and try again.',
+  'auth/user-disabled': 'This account has been turned off. Ask the team for help.',
+  'permission-denied': 'You are signed in, but the database did not let us check your access. Ask the team to check the Firestore rules.',
+  'unavailable': 'Cannot reach the database right now. Check your internet and try again.',
+}
+
+function friendlyError(e: unknown): string {
+  const err = e as { code?: string; message?: string; customData?: unknown }
+  // full details stay in the browser console for the team
+  console.error('[Lantern Desk] sign-in problem:', err?.code, err?.message, err?.customData ?? '')
+  const code = err?.code ?? ''
+  const text = FRIENDLY[code] ?? 'Something went wrong while signing in. Please try again.'
+  return code ? `${text} (Code: ${code})` : text
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<Responder | null>(null)
   const [loading, setLoading] = useState(true)
@@ -49,7 +73,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           })
         }
       } catch (e) {
-        setError((e as Error).message)
+        setError(friendlyError(e))
+        await fbSignOut(auth!).catch(() => {})
         setUser(null)
       } finally {
         setLoading(false)
@@ -64,9 +89,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       await signInWithPopup(auth, googleProvider)
     } catch (e) {
-      const msg = (e as { code?: string }).code === 'auth/popup-closed-by-user'
-        ? 'You closed the sign-in window. Please try again.' : (e as Error).message
-      setError(msg)
+      setError(friendlyError(e))
       setLoading(false)
     }
   }

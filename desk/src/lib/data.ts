@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { addDoc, collection, doc, onSnapshot, serverTimestamp, Timestamp, updateDoc } from 'firebase/firestore'
 import { db, isFirebaseEnabled } from './firebase'
 import { incomingDemoReport, mockAlerts, mockReports } from './mockData'
@@ -59,25 +59,106 @@ export function toDate(v: unknown): Date {
 }
 
 const toNum = (v: unknown) => (v === null || v === undefined || v === '' ? undefined : Number(v))
+const text = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined)
+const okNum = (n: number | undefined) => (n !== undefined && !isNaN(n) ? n : undefined)
+
+/** Reads a position from the phone app's `location` field or top-level lat/lng.
+ *  Accepts a Firestore GeoPoint, {lat,lng}, {latitude,longitude} or a "lat,lng" string. */
+function readLatLng(x: Record<string, unknown>): { lat?: number; lng?: number } {
+  const loc = x.location as Record<string, unknown> | string | null | undefined
+  if (loc && typeof loc === 'object') {
+    const lat = okNum(toNum(loc.latitude ?? loc.lat))
+    const lng = okNum(toNum(loc.longitude ?? loc.lng ?? loc.lon))
+    if (lat !== undefined && lng !== undefined) return { lat, lng }
+  }
+  if (typeof loc === 'string') {
+    const m = loc.match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/)
+    if (m) return { lat: Number(m[1]), lng: Number(m[2]) }
+  }
+  const lat = okNum(toNum(x.lat ?? x.latitude))
+  const lng = okNum(toNum(x.lng ?? x.longitude))
+  return lat !== undefined && lng !== undefined ? { lat, lng } : {}
+}
+
+const URGENCY_WORDS: Record<string, number> = { CRITICAL: 5, HIGH: 4, MEDIUM: 3, MODERATE: 3, LOW: 2, MINIMAL: 1 }
+function readUrgency(x: Record<string, unknown>): Report['urgency'] {
+  const raw = x.urgency ?? x.severity ?? x.priority
+  const n = typeof raw === 'string' && isNaN(Number(raw)) ? URGENCY_WORDS[raw.toUpperCase()] : Number(raw)
+  return Math.min(5, Math.max(1, Math.round(n || 1))) as Report['urgency']
+}
+
+function readStatus(raw: string): ReportStatus {
+  const s = raw.toLowerCase()
+  if (['assigned', 'in_progress', 'in-progress', 'inprogress', 'accepted'].includes(s)) return 'assigned'
+  if (['resolved', 'done', 'closed', 'completed'].includes(s)) return 'resolved'
+  return 'new'
+}
+
+/* ---------- place names for reports that only have GPS (free OpenStreetMap lookup, cached) ---------- */
+const PLACE_KEY = 'lantern-desk-places'
+const placeCache = new Map<string, string>(Object.entries((() => {
+  try { return JSON.parse(localStorage.getItem(PLACE_KEY) || '{}') as Record<string, string> } catch { return {} }
+})()))
+const placePending = new Set<string>()
+const placeListeners = new Set<() => void>()
+let placeQueue: Promise<void> = Promise.resolve()
+const placeKey = (lat: number, lng: number) => `${lat.toFixed(3)},${lng.toFixed(3)}`
+
+function lookupPlace(lat: number, lng: number) {
+  const key = placeKey(lat, lng)
+  if (placeCache.has(key) || placePending.has(key)) return
+  placePending.add(key)
+  // one request per second, as the free service asks
+  placeQueue = placeQueue.then(async () => {
+    let name = ''
+    try {
+      const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&accept-language=en&lat=${lat}&lon=${lng}`)
+      const a = ((await r.json()) as { address?: Record<string, string> }).address ?? {}
+      const local = a.suburb || a.neighbourhood || a.village || a.town || a.city_district || a.hamlet
+      const wider = a.city || a.town || a.county || a.state
+      name = [...new Set([local, wider].filter(Boolean))].join(', ')
+    } catch { /* offline: keep showing the coordinates */ }
+    placePending.delete(key)
+    if (name) {
+      placeCache.set(key, `Near ${name}`)
+      try { localStorage.setItem(PLACE_KEY, JSON.stringify(Object.fromEntries(placeCache))) } catch { /* ignore */ }
+      placeListeners.forEach((l) => l())
+    }
+    await new Promise((res) => setTimeout(res, 1100))
+  })
+}
+
+function placeFromGps(lat: number, lng: number): string {
+  const known = placeCache.get(placeKey(lat, lng))
+  if (known) return known
+  if (isFirebaseEnabled) lookupPlace(lat, lng)
+  return `${lat.toFixed(4)}, ${lng.toFixed(4)}`
+}
+
+/** Remembers how each report stores its status (NEW vs new) so Desk writes back in the same style. */
+const statusStyle = new Map<string, { upper: boolean; msUpdatedAt: boolean }>()
 
 function parseReport(id: string, x: Record<string, unknown>): Report {
-  const lat = toNum(x.lat)
-  const lng = toNum(x.lng)
-  const status = String(x.status ?? 'new').toLowerCase()
+  const rawStatus = String(x.status ?? 'new')
+  statusStyle.set(id, { upper: rawStatus === rawStatus.toUpperCase(), msUpdatedAt: typeof x.updatedAt === 'number' })
   const needs = Array.isArray(x.needs)
-    ? x.needs.map(String)
-    : typeof x.needs === 'string' && x.needs ? x.needs.split(',').map((s) => s.trim()) : []
+    ? x.needs.map(String).filter(Boolean)
+    : typeof x.needs === 'string' && x.needs ? x.needs.split(',').map((s) => s.trim()).filter(Boolean) : []
+  const loc = x.location as Record<string, unknown> | null | undefined
+  const { lat, lng } = readLatLng(x)
   return {
     id,
     type: String(x.type ?? 'other').toLowerCase(),
-    urgency: Math.min(5, Math.max(1, Number(x.urgency) || 1)) as Report['urgency'],
-    people: Number(x.people) || 0,
+    urgency: readUrgency(x),
+    people: Number(x.people ?? x.peopleCount) || 0,
     needs,
-    placeText: String(x.placeText ?? 'Unknown place'),
-    lat: lat !== undefined && !isNaN(lat) ? lat : undefined,
-    lng: lng !== undefined && !isNaN(lng) ? lng : undefined,
-    status: (['new', 'assigned', 'resolved'].includes(status) ? status : 'new') as ReportStatus,
-    createdAt: toDate(x.createdAt),
+    placeText:
+      text(x.placeText) ?? text(x.placeDescription) ?? text(loc && typeof loc === 'object' ? loc.name ?? loc.address : undefined)
+      ?? (lat !== undefined && lng !== undefined ? placeFromGps(lat, lng) : 'No place given'),
+    lat,
+    lng,
+    status: readStatus(rawStatus),
+    createdAt: toDate(x.createdAt ?? x.sentAt),
   }
 }
 
@@ -98,26 +179,39 @@ const newestFirst = <T extends { createdAt: Date }>(a: T, b: T) => b.createdAt.g
 /* ---------------- reports ---------------- */
 export function useReports(): { reports: Report[]; loading: boolean; error?: string } {
   const demoReports = useDemo(() => demo.reports)
-  const [state, setState] = useState<{ reports: Report[]; loading: boolean; error?: string }>({
-    reports: [], loading: isFirebaseEnabled,
+  const [state, setState] = useState<{ docs: { id: string; data: Record<string, unknown> }[]; loading: boolean; error?: string }>({
+    docs: [], loading: isFirebaseEnabled,
   })
+  const [placeVersion, setPlaceVersion] = useState(0)
 
   useEffect(() => {
     if (!isFirebaseEnabled || !db) { scheduleDemoIncoming(); return }
+    const onPlace = () => setPlaceVersion((v) => v + 1)
+    placeListeners.add(onPlace)
     // No orderBy: sorting client-side so mixed createdAt types never hide documents.
-    return onSnapshot(
+    const stop = onSnapshot(
       collection(db, 'reports'),
-      (snap) => setState({ loading: false, reports: snap.docs.map((d) => parseReport(d.id, d.data())).sort(newestFirst) }),
-      (err) => setState({ reports: [], loading: false, error: err.message }),
+      (snap) => setState({ loading: false, docs: snap.docs.map((d) => ({ id: d.id, data: d.data() })) }),
+      (err) => setState({ docs: [], loading: false, error: err.message }),
     )
+    return () => { placeListeners.delete(onPlace); stop() }
   }, [])
 
-  return isFirebaseEnabled ? state : { reports: demoReports, loading: false }
+  const reports = useMemo(
+    () => state.docs.map((d) => parseReport(d.id, d.data)).sort(newestFirst),
+    [state.docs, placeVersion], // eslint-disable-line react-hooks/exhaustive-deps
+  )
+
+  return isFirebaseEnabled ? { reports, loading: state.loading, error: state.error } : { reports: demoReports, loading: false }
 }
 
 export async function updateReportStatus(id: string, status: ReportStatus) {
   if (isFirebaseEnabled && db) {
-    await updateDoc(doc(db, 'reports', id), { status })
+    // Match the phone app's style: "NEW"/"ASSIGNED"/"RESOLVED" if it uses capitals, and a ms updatedAt if it has one.
+    const style = statusStyle.get(id)
+    const patch: Record<string, unknown> = { status: style?.upper ? status.toUpperCase() : status }
+    if (style?.msUpdatedAt) patch.updatedAt = Date.now()
+    await updateDoc(doc(db, 'reports', id), patch)
     return
   }
   demo.reports = demo.reports.map((r) => (r.id === id ? { ...r, status } : r))

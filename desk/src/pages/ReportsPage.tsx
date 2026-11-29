@@ -9,6 +9,7 @@ import { useHotkeys } from '../hooks/useHotkeys'
 import { ReportCard } from '../components/ReportCard'
 import { ReportDetail } from '../components/ReportDetail'
 import { MapView } from '../components/MapView'
+import { tint } from '../lib/format'
 import { applyFilters, defaultFilters, ReportFilters, type Filters } from '../components/ReportFilters'
 
 type View = 'list' | 'board'
@@ -53,10 +54,10 @@ export default function ReportsPage() {
 
   const open = reports.filter((r) => r.status !== 'resolved')
   const kpis: { label: string; value: number; c: string; hint: string; filter: Pick<Filters, 'status' | 'minUrgency'> }[] = [
-    { label: 'Not taken', value: reports.filter((r) => r.status === 'new').length, c: '#ffb547', hint: 'nobody has taken these yet', filter: { status: 'new', minUrgency: 1 } },
-    { label: 'Very urgent', value: open.filter((r) => r.urgency >= 4).length, c: '#ff4d6d', hint: 'urgency 4 or 5', filter: { status: 'open', minUrgency: 4 } },
-    { label: 'Being handled', value: reports.filter((r) => r.status === 'assigned').length, c: '#5ab8ff', hint: 'someone is working on these', filter: { status: 'assigned', minUrgency: 1 } },
-    { label: 'People', value: open.reduce((s, r) => s + r.people, 0), c: '#3ee0a1', hint: 'still need help', filter: { status: 'open', minUrgency: 1 } },
+    { label: 'Not taken', value: reports.filter((r) => r.status === 'new').length, c: 'var(--color-amber)', hint: 'nobody has taken these yet', filter: { status: 'new', minUrgency: 1 } },
+    { label: 'Very urgent', value: open.filter((r) => r.urgency >= 4).length, c: 'var(--color-rose)', hint: 'urgency 4 or 5', filter: { status: 'open', minUrgency: 4 } },
+    { label: 'Being handled', value: reports.filter((r) => r.status === 'assigned').length, c: 'var(--color-sky)', hint: 'someone is working on these', filter: { status: 'assigned', minUrgency: 1 } },
+    { label: 'People', value: open.reduce((s, r) => s + r.people, 0), c: 'var(--color-mint)', hint: 'still need help', filter: { status: 'open', minUrgency: 1 } },
   ]
   const isActive = (f: Pick<Filters, 'status' | 'minUrgency'>) =>
     filters.status === f.status && filters.minUrgency === f.minUrgency && !(f.status === 'open' && f.minUrgency === 1 && filters === defaultFilters)
@@ -77,7 +78,7 @@ export default function ReportsPage() {
               title={on ? 'Click to show all again' : `Click to show only these`}
               data-sel={on ? 'true' : undefined}
               className="glass hover-card group relative overflow-hidden p-4 text-left"
-              style={{ '--bc': `${c}66`, '--bc-hover': c } as React.CSSProperties}>
+              style={{ '--bc': tint(c, 40), '--bc-hover': c } as React.CSSProperties}>
               <div className="flex items-center justify-between">
                 <p className={`text-xs font-semibold uppercase tracking-wider ${on ? 'text-fg' : 'text-muted'}`}>{label}</p>
                 <span className={`text-[10px] font-semibold uppercase tracking-wider transition-opacity ${on ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`} style={{ color: c }}>
@@ -144,9 +145,9 @@ export default function ReportsPage() {
 }
 
 const COLUMNS: { status: ReportStatus; label: string; c: string }[] = [
-  { status: 'new', label: 'New', c: '#ffb547' },
-  { status: 'assigned', label: 'Assigned', c: '#5ab8ff' },
-  { status: 'resolved', label: 'Done', c: '#3ee0a1' },
+  { status: 'new', label: 'New', c: 'var(--color-amber)' },
+  { status: 'assigned', label: 'Assigned', c: 'var(--color-sky)' },
+  { status: 'resolved', label: 'Done', c: 'var(--color-mint)' },
 ]
 
 function Board({ list, selectedId, onSelect }: { list: ReturnType<typeof rankReports>; selectedId: string | null; onSelect: (id: string) => void }) {
@@ -170,7 +171,7 @@ function Board({ list, selectedId, onSelect }: { list: ReturnType<typeof rankRep
             </div>
             <div className="flex-1 space-y-2">
               {items.map((r) => <ReportCard key={r.id} report={r} selected={r.id === selectedId} onSelect={onSelect} draggable />)}
-              {items.length === 0 && <p className="rounded-2xl border border-dashed border-white/10 p-6 text-center text-xs text-faint">Drag a report here</p>}
+              {items.length === 0 && <p className="rounded-2xl border border-dashed border-ink/10 p-6 text-center text-xs text-faint">Drag a report here</p>}
             </div>
           </section>
         )

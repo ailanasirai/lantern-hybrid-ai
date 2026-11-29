@@ -1,7 +1,7 @@
 import type React from 'react'
 import { CheckCheck, UserPlus } from 'lucide-react'
 import type { Report } from '../lib/types'
-import { reportCode, timeAgo, typeLabel, urgencyColor } from '../lib/format'
+import { reportCode, timeAgo, tint, typeLabel, urgencyColor } from '../lib/format'
 import { setStatus } from '../lib/actions'
 import { StatusBadge, UrgencyOrb } from './Badges'
 
@@ -15,7 +15,7 @@ interface Props {
 
 export function ReportCard({ report: r, selected, fresh, onSelect, draggable }: Props) {
   const done = r.status === 'resolved'
-  const c = done ? '#5b6478' : urgencyColor[r.urgency]
+  const c = done ? 'var(--color-faint)' : urgencyColor[r.urgency]
   return (
     <article
       id={`q-${r.id}`}
@@ -23,10 +23,11 @@ export function ReportCard({ report: r, selected, fresh, onSelect, draggable }: 
       onDragStart={(e) => { e.dataTransfer.setData('text/plain', r.id); e.dataTransfer.effectAllowed = 'move' }}
       onClick={() => onSelect?.(r.id)}
       data-sel={selected ? 'true' : undefined}
-      className={`hover-card group relative cursor-pointer overflow-hidden rounded-2xl bg-white/[0.02] p-3.5
+      className={`hover-card group relative cursor-pointer overflow-hidden rounded-2xl bg-ink/[0.02] p-3.5
         ${done && !selected ? 'opacity-60' : ''} ${fresh ? 'fade-in' : ''}`}
-      style={{ '--bc': `${c}55`, '--bc-hover': c } as React.CSSProperties}
+      style={{ '--bc': tint(c, 33), '--bc-hover': c } as React.CSSProperties}
     >
+
       <div className="flex items-start gap-3">
         <UrgencyOrb urgency={r.urgency} size={38} dim={done} />
         <div className="min-w-0 flex-1">
@@ -60,6 +61,7 @@ export function ReportCard({ report: r, selected, fresh, onSelect, draggable }: 
           </div>
         </div>
       </div>
+
     </article>
   )
 }

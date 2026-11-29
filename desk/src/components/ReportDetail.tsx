@@ -19,22 +19,22 @@ export function ReportDetail({ r, onClose, showMapLink = true }: { r: Report; on
           <div className="mt-2 flex flex-wrap items-center gap-2"><StatusBadge status={r.status} /><UrgencyDots urgency={r.urgency} /></div>
         </div>
         {onClose && (
-          <button onClick={onClose} className="grid h-8 w-8 place-items-center rounded-lg text-muted transition-colors hover:bg-white/10 hover:text-fg" title="Close (Esc)">
+          <button onClick={onClose} className="grid h-8 w-8 place-items-center rounded-lg text-muted transition-colors hover:bg-ink/10 hover:text-fg" title="Close (Esc)">
             <X size={16} />
           </button>
         )}
       </div>
 
       <dl className="grid grid-cols-3 gap-2 text-center">
-        <div className="rounded-2xl bg-white/[0.04] p-3">
+        <div className="rounded-2xl bg-ink/[0.04] p-3">
           <dt className="text-[10px] uppercase tracking-wider text-muted">People</dt>
           <dd className="mt-1 font-display text-xl font-extrabold">{r.people}</dd>
         </div>
-        <div className="rounded-2xl bg-white/[0.04] p-3">
+        <div className="rounded-2xl bg-ink/[0.04] p-3">
           <dt className="text-[10px] uppercase tracking-wider text-muted">Came in at</dt>
           <dd className="mt-1 font-display text-xl font-extrabold">{clock(r.createdAt)}</dd>
         </div>
-        <div className="rounded-2xl bg-white/[0.04] p-3">
+        <div className="rounded-2xl bg-ink/[0.04] p-3">
           <dt className="text-[10px] uppercase tracking-wider text-muted">Waiting</dt>
           <dd className="mt-1 font-display text-xl font-extrabold">{timeAgo(r.createdAt).replace(' ago', '')}</dd>
         </div>
@@ -53,7 +53,7 @@ export function ReportDetail({ r, onClose, showMapLink = true }: { r: Report; on
         ) : <span className="text-sm text-muted">Nothing listed</span>}
       </div>
 
-      <div className="flex items-center justify-between rounded-2xl bg-white/[0.04] px-4 py-3 text-sm">
+      <div className="flex items-center justify-between rounded-2xl bg-ink/[0.04] px-4 py-3 text-sm">
         {hasLoc ? (
           <>
             <span className="font-mono text-xs text-muted">{r.lat!.toFixed(4)}, {r.lng!.toFixed(4)}</span>

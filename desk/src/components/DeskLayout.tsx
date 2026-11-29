@@ -10,6 +10,7 @@ import { useHotkeys } from '../hooks/useHotkeys'
 import { LanternLogo } from './LanternLogo'
 import { LevelBadge } from './Badges'
 import { QuickAlertCard } from './QuickAlertCard'
+import { ThemeToggle } from './ThemeToggle'
 
 const NAV = [
   { to: '/desk/reports', label: 'Reports', icon: LayoutList, key: '1' },
@@ -74,13 +75,13 @@ export function DeskLayout() {
   return (
     <div className="flex min-h-screen">
       {/* ---------- left rail ---------- */}
-      <aside className="fixed inset-y-0 left-0 z-[1100] hidden w-[84px] flex-col items-center border-r border-white/[0.06] bg-bg py-5 md:flex">
+      <aside className="fixed inset-y-0 left-0 z-[1100] hidden w-[84px] flex-col items-center border-r border-ink/[0.06] bg-bg py-5 md:flex">
         <LanternLogo size={38} />
         <nav className="mt-10 flex flex-col gap-2">
           {NAV.map(({ to, label, icon: Icon, key }) => (
             <NavLink key={to} to={to} title={`${label} (${key})`}
               className={({ isActive }) => `group relative flex w-16 flex-col items-center gap-1 rounded-xl py-2.5 text-[10px] font-semibold transition-colors duration-150
-                ${isActive ? 'bg-amber/15 text-amber' : 'text-muted hover:bg-white/[0.07] hover:text-fg'}`}>
+                ${isActive ? 'bg-amber/15 text-amber' : 'text-muted hover:bg-ink/[0.07] hover:text-fg'}`}>
               {({ isActive }) => (<>
                 {isActive && <span className="absolute -left-[10px] top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-amber" />}
                 <Icon size={20} />{label}
@@ -92,7 +93,8 @@ export function DeskLayout() {
           ))}
         </nav>
         <div className="mt-auto flex flex-col items-center gap-3">
-          <button onClick={() => setHelpOpen(true)} title="Keyboard keys (?)" className="grid h-10 w-10 place-items-center rounded-xl text-muted transition-colors hover:bg-white/[0.07] hover:text-fg"><Keyboard size={18} /></button>
+          <ThemeToggle />
+          <button onClick={() => setHelpOpen(true)} title="Keyboard keys (?)" className="grid h-10 w-10 place-items-center rounded-xl text-muted transition-colors hover:bg-ink/[0.07] hover:text-fg"><Keyboard size={18} /></button>
           <div className="grid h-10 w-10 place-items-center overflow-hidden rounded-full bg-amber font-display font-extrabold text-bg" title={`${user?.name} · ${user?.region}`}>
             {user?.photoURL ? <img src={user.photoURL} alt="" /> : (user?.name?.[0] ?? 'R').toUpperCase()}
           </div>
@@ -102,7 +104,7 @@ export function DeskLayout() {
 
       {/* ---------- main column ---------- */}
       <div className="flex min-w-0 flex-1 flex-col md:pl-[84px]">
-        <header className="sticky top-0 z-[1000] border-b border-white/[0.06] bg-bg">
+        <header className="sticky top-0 z-[1000] border-b border-ink/[0.06] bg-bg">
           <div className="flex items-center gap-3 px-4 py-3 md:px-6">
             <div className="mr-2 hidden lg:block">
               <h1 className="text-xl font-extrabold">{title}</h1>
@@ -119,18 +121,19 @@ export function DeskLayout() {
             </label>
 
             {/* live counters */}
-            <div className="hidden items-center divide-x divide-white/10 text-sm xl:flex">
+            <div className="hidden items-center divide-x divide-ink/10 text-sm xl:flex">
               <p className="pr-4"><span className="font-display text-lg font-extrabold text-rose">{critical}</span> <span className="text-muted">very urgent</span></p>
               <p className="pl-4"><span className="font-display text-lg font-extrabold text-amber">{waiting}</span> <span className="text-muted">not taken</span></p>
             </div>
 
             <div className="ml-auto flex items-center gap-2">
+              <ThemeToggle className="md:hidden" />
               {isFirebaseEnabled
                 ? <span className="tag hidden text-sky sm:inline-flex">Live</span>
                 : <span className="tag hidden text-amber sm:inline-flex">Demo data</span>}
               <div className="relative">
                 <button className="btn btn-primary" onClick={() => setQuickOpen((v) => !v)}>
-                  <Megaphone size={16} /> <span className="hidden sm:inline">Send alert</span> <span className="kbd !border-black/20 !bg-black/10 !text-black/60">Q</span>
+                  <Megaphone size={16} /> <span className="hidden sm:inline">Send alert</span> <span className="kbd !border-current !bg-transparent !text-current opacity-60">Q</span>
                 </button>
                 {quickOpen && (
                   <>
@@ -147,7 +150,7 @@ export function DeskLayout() {
           {/* latest alert ticker */}
           {latest && (
             <button onClick={() => navigate('/desk/alerts')}
-              className="flex w-full items-center gap-3 border-t border-white/[0.05] px-4 py-2 text-left text-sm transition-colors hover:bg-white/[0.05] md:px-6">
+              className="flex w-full items-center gap-3 border-t border-ink/[0.05] px-4 py-2 text-left text-sm transition-colors hover:bg-ink/[0.05] md:px-6">
               <LevelBadge level={latest.level} />
               <span className="truncate font-semibold">{latest.title}</span>
               <span className="hidden truncate text-muted sm:inline">- {latest.message}</span>
@@ -165,7 +168,7 @@ export function DeskLayout() {
       </div>
 
       {/* ---------- mobile bottom nav ---------- */}
-      <nav className="fixed inset-x-3 bottom-3 z-[1100] flex justify-around rounded-2xl border border-white/10 bg-panel p-1.5 md:hidden">
+      <nav className="fixed inset-x-3 bottom-3 z-[1100] flex justify-around rounded-2xl border border-ink/10 bg-panel p-1.5 md:hidden">
         {NAV.map(({ to, label, icon: Icon }) => (
           <NavLink key={to} to={to}
             className={({ isActive }) => `flex flex-1 flex-col items-center gap-0.5 rounded-2xl py-2 text-[11px] font-semibold ${isActive ? 'bg-amber/15 text-amber' : 'text-muted'}`}>
@@ -179,7 +182,7 @@ export function DeskLayout() {
         <div className="fixed inset-0 z-[1300] grid place-items-center bg-black/70 p-4" onClick={() => setHelpOpen(false)}>
           <div className="glass fade-in w-full max-w-md p-6" onClick={(e) => e.stopPropagation()}>
             <h3 className="text-lg font-extrabold">Keyboard keys</h3>
-            <ul className="mt-4 divide-y divide-white/5">
+            <ul className="mt-4 divide-y divide-ink/5">
               {SHORTCUTS.map(([k, d]) => (
                 <li key={k} className="hover-row -mx-2 flex items-center justify-between rounded-lg px-2 py-2 text-sm">
                   <span className="text-muted">{d}</span><span className="font-mono text-xs text-amber">{k}</span>

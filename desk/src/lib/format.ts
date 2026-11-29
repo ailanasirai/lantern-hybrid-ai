@@ -29,5 +29,8 @@ export const levelLabel: Record<AlertLevel, string> = {
 
 // Marker / pill colours by urgency (1 calm -> 5 red)
 export const urgencyColor: Record<number, string> = {
-  5: '#f43f5e', 4: '#fb7185', 3: '#f59e0b', 2: '#38bdf8', 1: '#2dd4bf',
+  5: 'var(--color-u5)', 4: 'var(--color-u4)', 3: 'var(--color-u3)', 2: 'var(--color-u2)', 1: 'var(--color-u1)',
 }
+
+/** A see-through version of a colour (works with theme colours like var(--color-rose)). */
+export const tint = (c: string, pct: number) => `color-mix(in srgb, ${c} ${pct}%, transparent)`

@@ -285,7 +285,7 @@ npm run dev
 | **Aila Nasir** | Team lead | Hybrid logic and prompts, Safety Cards and the source log, emergency number checks, repository, docs, submission | [GitHub](https://github.com/ailanasirai) · [LinkedIn](https://www.linkedin.com/in/aila-nasir/) |
 | **Mahbub Alam** | Android developer | Citizen app, Firebase AI Logic, Remote Config, App Check | [GitHub](https://github.com/Mahbub58) |
 | **Noshin Syara Promitee** | Web developer | Lantern Desk: sign-in, reports list, live map, alerts | [GitHub](https://github.com/NoshinSyaraPromitee) |
-| **Eshal** | Reviewer and team support | Reviewed the Safety Cards, and helped with checks and tasks across the app and the project | [GitHub](https://github.com/nasireshal) |
+| **Eshal Nasir** | Reviewer and team support | Reviewed the Safety Cards, and helped with checks and tasks across the app and the project | [GitHub](https://github.com/nasireshal) |
 
 ## What is next
 

@@ -3,6 +3,10 @@
 </p>
 
 <p align="center">
+  <img src="docs/logo.jpg" alt="Lantern app icon" width="96">
+</p>
+
+<p align="center">
   <img alt="License" src="https://img.shields.io/badge/license-Apache%202.0-F97316">
   <img alt="Platform" src="https://img.shields.io/badge/android-Kotlin%20%2B%20Compose-FBBF24">
   <img alt="Firebase AI Logic" src="https://img.shields.io/badge/Firebase-AI%20Logic-F97316">
@@ -47,8 +51,6 @@
 
 When a flood or an earthquake hits, mobile networks are often the first thing to fail. That is the moment people need clear steps and a way to ask for help. Most emergency apps need a connection, and many chatbots can say something confident and wrong.
 
-> CHECK: add one statistic here with a link to its source. Do not use a number you cannot link.
-
 Two things go wrong in a disaster:
 
 | Problem | What happens |
@@ -69,11 +71,15 @@ Lantern is an Android app for floods and earthquakes, plus a dashboard for respo
 
 | | Link |
 |---|---|
-| Demo video (about 3 minutes) | CHECK: add the public YouTube link |
-| Working build for judges | CHECK: add the APK or release link |
-| Devpost | CHECK: add the project link |
+| Demo video (under 3 minutes) | ADD_YOUTUBE_LINK |
+| Lantern Desk, live | https://brief-11186.web.app (judge login is in the Devpost testing instructions) |
+| Android app (APK) | ADD_RELEASE_LINK |
 
-CHECK: add 3 to 4 real screenshots here (Ask, Safety Card, Report, Desk). Save them in `docs/` and link them like this: `![Ask screen](docs/ask.png)`
+### Screenshots
+
+| Ask | Offline | Report | Desk |
+|---|---|---|---|
+| ![Ask screen](docs/ask.png) | ![Offline answer](docs/offline.png) | ![Report](docs/report.png) | ![Lantern Desk](docs/desk.png) |
 
 ## Features
 
@@ -82,9 +88,9 @@ CHECK: add 3 to 4 real screenshots here (Ask, Safety Card, Report, Desk). Save t
 | **Ask** | Type a question in English, Urdu or Roman Urdu. Get the matching Safety Card, labelled with its source. | Works online |
 | **Safety Cards** | 6 cards: 3 flood, 3 earthquake. Every step traced to a public source. | Done |
 | **Report** | Send what is happening: type, needs, people, place. Saved on the phone if offline, sent when signal returns. | Works |
-| **Alerts** | Responders send URGENT, WARNING or INFO alerts to an area. They show as banners in the app. | CHECK |
-| **Lantern Desk** | Responder dashboard: reports sorted by urgency, live map, assign and resolve, send alerts. | Built. Runs on sample data, live Firebase connection not done |
-| **Remote Config** | Update cards and settings without a new app build. | Built, CHECK |
+| **Alerts** | Responders send URGENT, WARNING or INFO alerts to an area. They show as banners in the app. | Sending from Desk works. Banner on the phone not tested end to end |
+| **Lantern Desk** | Responder dashboard: Google sign-in for allowed responders, live reports sorted by urgency, map, assign and resolve, send alerts, light and dark theme. | Works with live Firebase data |
+| **Remote Config** | Update cards and settings without a new app build. | Built. Not tested end to end |
 
 ## How it works
 
@@ -224,29 +230,20 @@ Update this section before you submit. Write only what you tested.
 | Ask with Safety Cards through cloud Gemini | Works, tested on a real phone |
 | Report, offline queue, send when online | Works, tested on a real phone |
 | Safety Cards with a source for every step | Done |
-| Lantern Desk with sample data (sign-in, reports list, map, alerts) | Built |
-| Lantern Desk connected to live Firebase data | Not done. Needs App Check set up for the web app |
-| Gemini Nano on a supported phone | CHECK: not tested yet |
-| Offline Ask by keywords | CHECK |
+| Lantern Desk with live Firebase data: Google sign-in, live reports and alerts | Works |
+| Gemini Nano on a supported phone | Not tested. We had no supported phone |
+| Offline Ask by keywords ("Closest topic") | Built into the routing. Phone test: see screenshots |
 
-Test sets: 40 questions (20 Roman Urdu, 10 Urdu, 10 English) and 20 sample reports, included in the app assets.
-
-| Test | Result |
-|---|---|
-| Right card chosen, 40 questions | CHECK: fill after running |
-| Extra advice added by the model | CHECK |
-| Report fields correct, 20 reports | CHECK |
-
-We will publish the real numbers, including the misses.
+We did not run a formal test set (40 questions and 20 reports) in time, so we claim no accuracy numbers. This is the first thing we would do next.
 
 ## Limits we are upfront about
 
 - Gemini Nano is validated on-device for English and Korean only. Urdu and Roman Urdu quality is unknown, so we keep the model's job small: it chooses a card.
-- Gemini Nano runs only on supported phones. CHECK: say whether we tested it on one.
+- Gemini Nano runs only on supported phones. We did not test it on one, so we make no Nano result claim.
 - Cards were checked by one person, not two. Urdu and Roman Urdu text is our own translation of the English sources.
 - Flood sources come from Khyber Pakhtunkhwa. We do not claim they cover every province.
 - Emergency numbers are verified for Punjab and Khyber Pakhtunkhwa only.
-- Lantern Desk runs on sample data. It is not connected to the live Firebase project yet.
+- Lantern Desk needs an App Check debug token for local development (steps are in `desk/.env.example`). Test reports so far came from an emulator, so their location shows Mountain View, California.
 - Alerts are in-app banners from live Firestore listeners, not push notifications.
 
 ## Repository layout
@@ -260,11 +257,9 @@ We will publish the real numbers, including the misses.
 
 ## Run it
 
-CHECK every command below against the folders before you submit.
-
 **Android app**
 1. Open `android/` in Android Studio.
-2. Create your own Firebase project and add an Android app. CHECK: package name.
+2. Create your own Firebase project and add an Android app with package `com.mahbub.lantern`.
 3. Put your `google-services.json` in `android/app/`. It is not in this repository.
 4. Enable Firebase AI Logic, Firestore, Authentication and App Check.
 5. Build and run. Gemini Nano needs a supported phone. Without one, Ask uses cloud Gemini.
@@ -272,25 +267,25 @@ CHECK every command below against the folders before you submit.
 **Lantern Desk**
 ```bash
 cd desk
-cp .env.example .env     # leave empty for sample data, or add your Firebase web app values
+cp .env.example .env     # add your Firebase web app values and an App Check debug token (steps are in .env.example)
 npm install
 npm run dev
 ```
 
 ## Existing code and tools
 
-- The Android app was written by Mahbub Alam. CHECK: say what was built during the submission period and what existed before. His earlier repository: [Mahbub58/LANTERN](https://github.com/Mahbub58/LANTERN).
-- Tools: Android Studio, Kotlin, Jetpack Compose, Firebase, React. CHECK: list every AI tool the team used for code.
+- The Android app was written by Mahbub Alam. According to Mahbub, work on this app started on the night of 25 November 2026. His earlier repository: [Mahbub58/LANTERN](https://github.com/Mahbub58/LANTERN).
+- Tools: Android Studio, Kotlin, Jetpack Compose, Firebase, React. AI tools: Claude (Anthropic) helped draft the README, the Devpost text and the Safety Card wording. Mahbub and Noshin report that they wrote the app and Desk code themselves, with some help from AI tools.
 - No production keys are in this repository.
 
 ## Team
 
 | | Role | What they built | Links |
 |---|---|---|---|
-| **Aila Nasir** | Team lead | Hybrid logic and prompts, Safety Cards and the source log, emergency number checks, test sets, repository, docs, submission | [GitHub](https://github.com/ailanasirai) · [LinkedIn](https://www.linkedin.com/in/aila-nasir/) |
+| **Aila Nasir** | Team lead | Hybrid logic and prompts, Safety Cards and the source log, emergency number checks, repository, docs, submission | [GitHub](https://github.com/ailanasirai) · [LinkedIn](https://www.linkedin.com/in/aila-nasir/) |
 | **Mahbub Alam** | Android developer | Citizen app, Firebase AI Logic, Remote Config, App Check | [GitHub](https://github.com/Mahbub58) |
 | **Noshin Syara Promitee** | Web developer | Lantern Desk: sign-in, reports list, live map, alerts | [GitHub](https://github.com/NoshinSyaraPromitee) |
-| **Eshal** | Team support | Helped with small tasks and checks across the project, including the Safety Cards | [GitHub](https://github.com/nasireshal) |
+| **Eshal** | Reviewer and team support | Reviewed the Safety Cards, and helped with checks and tasks across the app and the project | [GitHub](https://github.com/nasireshal) |
 
 ## What is next
 
@@ -298,7 +293,6 @@ npm run dev
 - Emergency numbers for every province.
 - A second person to check every card, and a native Urdu review.
 - Testing on supported phones and publishing the results.
-- Connect Lantern Desk to live Firebase data, with App Check.
 - Push notifications for alerts.
 
 ## License
